@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ReelGrab frontend
 
-## Getting Started
+The ReelGrab frontend is a mobile-first Next.js App Router interface for an authorized social-video export workflow. It is intentionally frontend-only: no social-media media is fetched, no accounts are connected, and no file can be downloaded.
 
-First, run the development server:
+## Run locally
 
 ```bash
+cd frontend
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Quality checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Routes
 
-To learn more about Next.js, take a look at the following resources:
+- `/` — main ReelGrab landing page
+- `/instagram-video-downloader` — Instagram-focused landing page
+- `/facebook-video-downloader` — Facebook-focused landing page
+- `/tiktok-video-downloader` — TikTok-focused landing page
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/
+  app/                         # App Router pages, root layout, global styles, route metadata
+    [platform]-video-downloader # Dedicated SEO-aware platform pages
+  components/
+    brand.tsx                  # Reusable ReelGrab identity
+    header.tsx                 # Responsive primary navigation
+    download-experience.tsx    # URL input, platform detection, paste and UI states
+    video-preview.tsx          # Explicit mock-only video result/format state
+    landing-sections.tsx       # How it works, platforms, FAQ
+    platform-landing.tsx       # Shared platform-route composition
+    footer.tsx                 # Footer navigation and contact links
+  lib/platforms.ts             # Platform metadata, URL detection, and route helpers
+```
 
-## Deploy on Vercel
+## Frontend test behavior
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The URL form recognizes Instagram, Facebook, and TikTok hostnames while typing. The Paste control requests browser clipboard access and gives an accessible error if permission is unavailable or denied. A valid recognized URL shows a clearly labelled mock preview after a short loading state. The download option is disabled and explicitly says that a backend connection is required.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This mock flow is for interface testing only. It does not make network requests to a social platform and must be replaced with the approved, account-connected API workflow defined in the repository’s `docs/` plan before real retrieval is enabled.
